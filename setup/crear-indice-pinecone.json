@@ -1,0 +1,84 @@
+{
+  "name": "Preparación · Crear índice en Pinecone (una sola vez)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Crear el índice en Pinecone (una sola vez)\n1. En la credencial **Header Auth** poné *Name* = `Api-Key` y *Value* = tu API key de Pinecone.\n2. Ejecutá el workflow.\n3. Esperá 1 minuto y revisá en Pinecone que el índice *galeria-mirabelle* esté **Ready**.\n\nCrea un índice **de vectores** (clásico): 1536 dimensiones, coseno, serverless AWS us-east-1 (plan gratuito). Se pide la versión 2026-04 de la API porque el nodo Pinecone de n8n todavía no escribe en los índices nuevos «con document schema».\nSi el índice ya existe, Pinecone responde 409: no hace falta hacer nada más.",
+        "height": 560,
+        "width": 720,
+        "color": 4
+      },
+      "id": "1460e922-b4e7-496f-b919-d128468bff3b",
+      "name": "Nota 8d4785",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "8766d895-2a50-4ea0-8db7-d517ef2a0fee",
+      "name": "Ejecutar una sola vez",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.pinecone.io/indexes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Pinecone-Api-Version",
+              "value": "2026-04"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"name\": \"galeria-mirabelle\",\n  \"vector_type\": \"dense\",\n  \"dimension\": 1536,\n  \"metric\": \"cosine\",\n  \"spec\": {\n    \"serverless\": {\n      \"cloud\": \"aws\",\n      \"region\": \"us-east-1\"\n    }\n  },\n  \"deletion_protection\": \"disabled\"\n}",
+        "options": {}
+      },
+      "id": "a14753e8-e97d-403b-8b19-2b1f18df015a",
+      "name": "Crear índice «galeria-mirabelle» en Pinecone",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        360
+      ]
+    }
+  ],
+  "connections": {
+    "Ejecutar una sola vez": {
+      "main": [
+        [
+          {
+            "node": "Crear índice «galeria-mirabelle» en Pinecone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "tags": []
+}
